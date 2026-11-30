@@ -24,7 +24,7 @@ continue to use their existing shading models.
 The anime response is evaluated inside Ray-MMD's existing `SurfaceEnergy`
 function. It therefore receives each light's own light vector, attenuation, and
 shadow visibility from the existing light passes; it is not limited to the sun.
-The existing PBR/IBL environment contribution remains separate.
+The existing PBR/IBL environment contribution remains separate. With `ANIME_BLOOM_MODE 1` in `ray.conf`, the existing multi-scale bloom prefilter is masked to these anime materials; set it to `0` to restore whole-scene bloom. The bloom pyramid retains both tighter highlights and broad low-frequency glow, controlled by the usual Bloom Threshold and Bloom Radius controller settings.
 
 ## Notes
 

@@ -270,6 +270,13 @@ float4 BloomPrefilterPS(
 	in float4 uv2 : TEXCOORD2,
 	uniform sampler _MainTex) : COLOR
 {
+#if ANIME_BLOOM_MODE
+	// G-buffer 4 stores the material shading-model ID. This mask keeps the
+	// bloom source on opted-in anime character materials, not the PBR scenery.
+	float4 materialTag = tex2Dlod(Gbuffer4Map, float4(uv0.xy, 0, 0));
+	if (DecodeLightModel(materialTag) != SHADINGMODELID_ANIME)
+		return 0;
+#endif
 	float3 color = tex2Dlod(_MainTex, float4(uv0.xy, 0, 0)).rgb;
 	color = min(color, tex2Dlod(_MainTex, float4(uv1.xy, 0, 0)).rgb);
 	color = min(color, tex2Dlod(_MainTex, float4(uv1.zw, 0, 0)).rgb);
