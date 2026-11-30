@@ -9,6 +9,15 @@
 #include "../../../shader/BRDF.fxsub"
 #include "../../../shader/arealight.fxsub"
 
+#if defined(ANIME_SPOTLIGHT) && ANIME_SPOTLIGHT
+#ifndef ANIME_SPOT_SSS_STRENGTH
+#define ANIME_SPOT_SSS_STRENGTH 0.25
+#endif
+#ifndef ANIME_SPOT_SSS_PROFILE
+#define ANIME_SPOT_SSS_PROFILE 0.5
+#endif
+#endif
+
 #if SHADOW_MAP_FROM > 0
 #	include "../../../shader/Poisson.fxsub"
 #	include "../../../shader/Shadow.fxsub"
@@ -170,6 +179,27 @@ void ShadingMaterial(MaterialParam material, float3 P, float3 V, float3 lightCol
 	atten *= lightColor;
 
 	float2x3 energy = SurfaceEnergy(material, material.normal, L2, V, shadow);
+
+#if defined(ANIME_SPOTLIGHT) && ANIME_SPOTLIGHT
+	// Reuse the sun's two-band ramp, then add the pre-integrated skin profile.
+	// This is local to the anime spotlight alternative; other lights are untouched.
+	if (material.lightModel == SHADINGMODELID_ANIME)
+	{
+		MaterialParam sssMaterial = material;
+		sssMaterial.customDataA = ANIME_SPOT_SSS_PROFILE;
+
+		float3 N = normalize(material.normal);
+		float3 toonDiffuse = AnimeToonDiffuse(
+			dot(N, L2), material.customDataB, shadow, material.customDataA);
+		float3 skinScatter = SubsurfaceShadingPreIntegratedSkinLUT(sssMaterial, N, L2);
+		float ambientOcclusion = ComputeAmbientMicroOcclusion(
+			saturate(dot(N, L2)), material.visibility);
+
+		energy[0] = (toonDiffuse + skinScatter * ANIME_SPOT_SSS_STRENGTH * shadow)
+			* ambientOcclusion;
+	}
+#endif
+
 	diffuse = energy[0];
 	diffuse *= atten;
 

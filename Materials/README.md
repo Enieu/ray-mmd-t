@@ -333,6 +333,7 @@ Shading Model ID
     | 8  | Cel Shading       | Threshold  | Shadow color |
     | 9  | ToonBased Shading | Haredness  | Shadow color |
     | 10 | Hair              | Curvature  | Anisotropic |
+    | 11 | Anime Toon        | Shadow threshold | Shadow color |
 
 * ##### CUSTOM_A_MAP_FROM  (see [ALBEDO_MAP_FROM](#ALBEDO_MAP_FROM))
 * ##### CUSTOM_A_MAP_UV_FLIP (see [ALBEDO_MAP_UV_FLIP](#ALBEDO_MAP_UV_FLIP))
@@ -373,7 +374,17 @@ Shading Model ID — Cloth
 
 Shading Model ID — Toon
 -------------
-see [paper](https://zhuanlan.zhihu.com/p/26409746) for more information, but chinese  
+see [paper](https://zhuanlan.zhihu.com/p/26409746) for more information, but chinese
+
+Shading Model ID — Anime Toon
+-------------
+Use `CUSTOM_ENABLE 11` (or the included `Materials/Editor/Anime/material_anime.fx` preset).
+The `CustomA` controller is the shadow threshold (start around 0.55); `Custom2R/G/B`
+control the shadow tint. Standard editor controls still drive albedo, smoothness,
+and specular color. The model adds a sharp cel diffuse boundary, a thresholded
+specular highlight, and a subtle view-dependent rim. It is evaluated through the
+same per-light BRDF path as the existing materials, so point, spot, directional,
+and supported area-light contributions are retained.  
 
 FAQ:
 --------------------

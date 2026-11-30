@@ -1,0 +1,106 @@
+// Anime-oriented lighting helpers for Ray-MMD's programmable material pipeline.
+//
+// The caller supplies each light's already-computed radiance, including its
+// distance/cone attenuation and shadow visibility. This keeps the toon response
+// independent of light type: directional, point, spot, disk, rectangle, sphere,
+// tube and IES lights can all use the same material response.
+//
+// Include this file from a material shader after the standard math/common headers.
+// These helpers intentionally do not replace Ray-MMD's light/shadow evaluation.
+
+#ifndef RAY_ANIME_TOON_FXSUB
+#define RAY_ANIME_TOON_FXSUB
+
+// A controllable two-band diffuse ramp. softness is measured in N.L space;
+// values near zero produce crisp cel boundaries.
+float AnimeToonRamp(float ndotl, float threshold, float softness)
+{
+    float edge = max(softness, 1e-4);
+    return smoothstep(threshold - edge, threshold + edge, ndotl);
+}
+
+float3 AnimeToonDiffuse(
+    float3 albedo,
+    float3 lightRadiance,
+    float ndotl,
+    float shadowThreshold,
+    float shadowSoftness,
+    float shadowLevel,
+    float highlightLevel)
+{
+    float ramp = AnimeToonRamp(ndotl, shadowThreshold, shadowSoftness);
+    float band = lerp(shadowLevel, highlightLevel, ramp);
+    return albedo * lightRadiance * band * saturate(ndotl);
+}
+
+// A separately thresholded specular lobe is useful for graphic hair, eyes,
+// glossy accessories and stylized skin highlights.
+float AnimeToonSpecularMask(
+    float3 normal,
+    float3 viewDirection,
+    float3 lightDirection,
+    float exponent,
+    float threshold,
+    float softness)
+{
+    float3 halfVector = normalize(viewDirection + lightDirection);
+    float spec = pow(saturate(dot(normalize(normal), halfVector)), max(exponent, 1.0));
+    return smoothstep(threshold - max(softness, 1e-4),
+                      threshold + max(softness, 1e-4), spec);
+}
+
+float3 AnimeToonSpecular(
+    float3 specularColor,
+    float3 lightRadiance,
+    float mask)
+{
+    return specularColor * lightRadiance * saturate(mask);
+}
+
+// Fresnel rim lighting. Use the same per-light radiance as diffuse/specular
+// when the rim should respond to local lights; use an artistic tint otherwise.
+float AnimeRimMask(float3 normal, float3 viewDirection, float threshold, float softness)
+{
+    float rim = 1.0 - saturate(dot(normalize(normal), normalize(viewDirection)));
+    return smoothstep(threshold - max(softness, 1e-4),
+                      threshold + max(softness, 1e-4), rim);
+}
+
+// Soft wrapped diffuse for skin and other organic surfaces. This is deliberately
+// a material option, not a global change to the environment's PBR response.
+float AnimeWrappedDiffuse(float ndotl, float wrap)
+{
+    return saturate((ndotl + max(wrap, 0.0)) / (1.0 + max(wrap, 0.0)));
+}
+
+// A compact per-light evaluation. lightRadiance must already include the
+// light's attenuation and shadow term, so every Ray-MMD light type can contribute.
+float3 AnimeEvaluateToonLight(
+    float3 albedo,
+    float3 specularColor,
+    float3 normal,
+    float3 viewDirection,
+    float3 lightDirection,
+    float3 lightRadiance,
+    float shadowThreshold,
+    float shadowSoftness,
+    float shadowLevel,
+    float specularExponent,
+    float specularThreshold,
+    float specularSoftness,
+    float specularStrength)
+{
+    float ndotl = saturate(dot(normalize(normal), normalize(lightDirection)));
+    float3 diffuse = AnimeToonDiffuse(
+        albedo, lightRadiance, ndotl,
+        shadowThreshold, shadowSoftness, shadowLevel, 1.0);
+
+    float specMask = AnimeToonSpecularMask(
+        normal, viewDirection, lightDirection,
+        specularExponent, specularThreshold, specularSoftness);
+
+    return diffuse + AnimeToonSpecular(
+        specularColor, lightRadiance, specMask * specularStrength);
+}
+
+#endif // RAY_ANIME_TOON_FXSUB
