@@ -155,21 +155,31 @@ float4 ComputeFocalDistancePS(in float2 coord : TEXCOORD0) : COLOR
 	float minDepth = 65535;
 	float2 avgDepth = 0;
 
+	// Ignore foreground geometry when selecting the autofocus target.
+	// A zero threshold restores the original all-depth behavior.
 	[loop]
 	for (int i = 0; i < 48; i++)
 	{
 		float depth = SampleLinearEyeDepth(samplePoint + Poisson48[i] * sampleRadius);
-		minDepth = min(minDepth, depth);
+		if (depth >= BOKEH_IGNORE_NEAR_DISTANCE)
+		{
+			minDepth = min(minDepth, depth);
+		}
 	}
 
 	[loop]
 	for (int j = 0; j < 48; j++)
 	{
 		float depth = SampleLinearEyeDepth(samplePoint + Poisson48[j] * sampleRadius);
-		avgDepth += float2(depth, 1) * exp2(-abs(depth - minDepth));
+		if (depth >= BOKEH_IGNORE_NEAR_DISTANCE && minDepth < 65535)
+		{
+			avgDepth += float2(depth, 1) * exp2(-abs(depth - minDepth));
+		}
 	}
 
-	float distnace = avgDepth.x / avgDepth.y;
+	// If the entire focus sample is inside the ignored near range, keep
+	// the configured focal distance instead of dividing by zero.
+	float distnace = avgDepth.y > 0 ? avgDepth.x / avgDepth.y : 1.0;
 
 	return lerp(distnace + mFocalDistance - 1, GetFocalDistance(), step(0.5, mMeasureMode));
 }
@@ -223,7 +233,13 @@ float4 ComputeBokehWeightPS(
 	in float2 uv : TEXCOORD0,
 	in float4 focalCameraParams : TEXCOORD1) : COLOR
 {
-	return ComputeDepthCoC(tex2Dlod(_CameraColorTexture_PointSampler, float4(uv, 0, 0)).a, focalCameraParams);
+	float depth = tex2Dlod(_CameraColorTexture_PointSampler, float4(uv, 0, 0)).a;
+	if (depth < BOKEH_IGNORE_NEAR_DISTANCE)
+	{
+		return 0.0;
+	}
+
+	return ComputeDepthCoC(depth, focalCameraParams);
 }
 
 float4 ComputeBokehPrefilterPS(
