@@ -13,19 +13,8 @@ sampler ObjectSampler = sampler_state
     MinFilter = LINEAR; MagFilter = LINEAR; MipFilter = LINEAR;
     AddressU = WRAP; AddressV = WRAP;
 };
-texture SpotShadowMap : OFFSCREENRENDERTARGET <
-    string Description = "Standalone Toon Spotlight Shadow Map";
-    string Format = "R32F";
-    int2 Dimensions = { SPOT_SHADOW_MAP_SIZE, SPOT_SHADOW_MAP_SIZE };
-    float4 ClearColor = { 1, 1, 1, 1 };
-    float ClearDepth = 1.0;
-    string DefaultEffect =
-        "self = spotlight_shadow_depth.fx;"
-        "SpotLight.pmx = hide;"
-        "*.pmx = spotlight_shadow_depth.fx;"
-        "*.pmd = spotlight_shadow_depth.fx;"
-        "* = hide";
->;
+// Must match the shared target declared by spotlight_controller.fx.
+shared texture SpotShadowMap : OFFSCREENRENDERTARGET;
 sampler SpotShadowSampler = sampler_state
 {
     texture = <SpotShadowMap>;
