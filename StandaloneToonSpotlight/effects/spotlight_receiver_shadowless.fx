@@ -24,12 +24,12 @@ VSOutput ReceiverVS(VSInput input)
     output.texcoord = input.texcoord;
     return output;
 }
-float4 ReceiverPS(VSOutput input) : COLOR0
+float4 ReceiverPS(float3 worldPosition : TEXCOORD0, float3 worldNormal : TEXCOORD1, float2 texcoord : TEXCOORD2) : COLOR0
 {
-    float4 texel = tex2D(ObjectSampler, input.texcoord);
+    float4 texel = tex2D(ObjectSampler, texcoord);
     float3 albedo = MaterialDiffuse.rgb * texel.rgb;
-    float3 L = normalize(mLightPosition - input.worldPosition);
-    float ndotl = saturate(dot(normalize(input.worldNormal), L));
+    float3 L = normalize(mLightPosition - worldPosition);
+    float ndotl = saturate(dot(normalize(worldNormal), L));
     float band = smoothstep(SPOT_TOON_THRESHOLD - SPOT_TOON_TRANSITION,
                             SPOT_TOON_THRESHOLD + SPOT_TOON_TRANSITION, ndotl);
     float3 toonTint = lerp(SPOT_TOON_SHADOW_TINT, float3(1, 1, 1), band);
