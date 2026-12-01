@@ -6,6 +6,9 @@ float4x4 WorldInverseTranspose : WORLDINVERSETRANSPOSE;
 float4 MaterialDiffuse : DIFFUSE < string Object = "Geometry"; >;
 float3 MaterialAmbient : AMBIENT < string Object = "Geometry"; >;
 float3 MaterialEmissive : EMISSIVE < string Object = "Geometry"; >;
+float3 MainLightDirection : DIRECTION < string Object = "Light"; >;
+float3 MainLightDiffuse : DIFFUSE < string Object = "Light"; >;
+float3 MainLightAmbient : AMBIENT < string Object = "Light"; >;
 texture ObjectTexture : MATERIALTEXTURE;
 sampler ObjectSampler = sampler_state
 {
@@ -48,7 +51,8 @@ float SampleSpotShadow(float3 worldPosition)
     if (uv.x < 0 || uv.x > 1 || uv.y < 0 || uv.y > 1 ||
         projected.z < 0 || projected.z > 1) return 1.0;
     float visibility = 0.0;
-    float2 texel = 1.0 / SPOT_SHADOW_MAP_SIZE;
+    float penumbraRadius = lerp(2.0, 0.65, saturate(mHardness));
+    float2 texel = penumbraRadius / SPOT_SHADOW_MAP_SIZE;
     [unroll]
     for (int x = -SPOT_SHADOW_PCF_RADIUS; x <= SPOT_SHADOW_PCF_RADIUS; ++x)
     {
@@ -77,8 +81,13 @@ float4 ReceiverPS(float3 worldPosition : TEXCOORD0, float3 worldNormal : TEXCOOR
     float attenuation = EvaluateSpotAttenuation(worldPosition);
     float shadow = SampleSpotShadow(worldPosition);
     float3 directLight = albedo * GetSpotColor() * cone * attenuation * shadow * toonTint;
-    float3 ambient = albedo * (MaterialAmbient + SPOT_AMBIENT_STRENGTH);
-    return float4(ambient + MaterialEmissive + directLight, MaterialDiffuse.a * texel.a);
+    float mainNdotL = saturate(dot(N, normalize(-MainLightDirection)));
+    float mainBand = smoothstep(SPOT_TOON_THRESHOLD - SPOT_TOON_TRANSITION,
+                                SPOT_TOON_THRESHOLD + SPOT_TOON_TRANSITION, mainNdotL);
+    float3 mainToon = lerp(SPOT_TOON_SHADOW_TINT, float3(1, 1, 1), mainBand);
+    float3 baseLighting = MainLightAmbient + MainLightDiffuse * mainToon;
+    baseLighting += MaterialAmbient * SPOT_AMBIENT_STRENGTH;
+    return float4(albedo * baseLighting + MaterialEmissive + directLight, MaterialDiffuse.a * texel.a);
 }
 technique ToonSpotlight < string MMDPass = "object"; >
 {
