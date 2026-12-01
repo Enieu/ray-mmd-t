@@ -10,6 +10,7 @@ A self-contained Direct3D 9 / HLSL spotlight for ordinary MikuMikuDance scenes u
 - Two-band toon lighting.
 - Optional per-receiver shadow maps using MME OFFSCREENRENDERTARGET and a dedicated shadow-caster shader.
 - A shadowless receiver variant for lower GPU cost.
+- An optional additive cone-volume accessory for fake volumetric shafts, driven by the controller Mie morphs.
 - A standalone configuration include for shadow quality and toon defaults.
 
 ## Folder contents
@@ -19,16 +20,18 @@ A self-contained Direct3D 9 / HLSL spotlight for ordinary MikuMikuDance scenes u
 - effects/spotlight_controller.fx — attach once to SpotLight.pmx; owns the shared shadow map.
 - effects/spotlight_receiver.fx — toon receiver with shadow mapping.
 - effects/spotlight_receiver_shadowless.fx — toon receiver without shadow mapping.
-- effects/spotlight_shadow_depth.fx — shadow-caster pass used by the shadowed receiver.
+- effects/spotlight_shadow_depth.fx — shadow-caster pass used by the shared shadow map.
+- effects/spotlight_fog_volume.fx — optional Mie-scattering-style beam effect.
+- assets/spotlight_fog_cone.x — simple cone mesh used by the optional fog effect.
 
 ## Controller model
 
 The effect currently binds to the existing SpotLight.pmx asset at Lighting/SpotLight.pmx in this repository. Copy that PMX next to your MMD scene and keep its filename exactly SpotLight.pmx so the MME CONTROLOBJECT bindings resolve.
 
 The shader reads the existing Position and Direction bones and these existing morph names:
-R+, G+, B+, Blink, Range+, Range-, Angle+, Angle-, Hardness, Intensity+, Intensity-, AttenuationBulb+, and AttenuationBulb-.
+R+, G+, B+, Blink, Range+, Range-, Angle+, Angle-, Hardness, Intensity+, Intensity-, AttenuationBulb+, AttenuationBulb-, MiePhase+, MiePhase-, MieDensity+, and MieDensity-.
 
-The PMX asset has not yet been modified. A dedicated IK aiming target and additional toon/fog controls still need to be verified or added in a later controller-model pass.
+The PMX asset does not need modification for aiming: its existing 光源方向 IK bone targets Direction and links the Direction/Position chain. The existing MiePhase and MieDensity morph pairs are used by the optional fog volume. The PMX remains unchanged.
 
 ## Setup
 
@@ -43,8 +46,8 @@ The PMX asset has not yet been modified. A dedicated IK aiming target and additi
 ## Current limitations
 
 - MME effect mapping is the per-model light-receive switch: assign the receiver shader only to models that should be lit. Shadow casting is controlled separately in the shadow render target mapping.
-- Fake volumetric fog/light shafts are not included in this first source slice.
-- Dedicated PMX morphs for master enable, toon threshold, shadow tint/strength, and fog controls are not yet present.
+- The volumetric pass is a lightweight transparent cone-shell approximation, not physically integrated participating media. It uses the existing MiePhase and MieDensity morphs and depth-tests against the scene.
+- Dedicated PMX morphs for master enable, toon threshold, and shadow tint/strength are not yet present. Hiding the controller disables the light contribution.
 - The shader files have not been compiled or visually tested in MMD/MME here. They target Direct3D 9 / Shader Model 3.0 and still require runtime validation.
 
 ## Independence check
