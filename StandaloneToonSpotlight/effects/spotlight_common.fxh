@@ -51,7 +51,7 @@ float3 GetSpotColor()
     if (mBlink > 0.0001)
         blink = 0.5 + 0.5 * cos(gTime * mBlink * 6.2831853);
     return float3(saturate(mRed), saturate(mGreen), saturate(mBlue))
-         * GetSpotIntensity() * blink * (mControllerVisible ? 1.0 : 0.0);
+         * (GetSpotIntensity() / 100.0) * blink * (mControllerVisible ? 1.0 : 0.0);
 }
 float4x4 MakeSpotView(float3 eye, float3 target)
 {
