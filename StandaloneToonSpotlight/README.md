@@ -8,7 +8,7 @@ A self-contained Direct3D 9 / HLSL spotlight for ordinary MikuMikuDance scenes u
 - One controller-owned shared shadow map, rendered once and sampled by all receiver effects.
 - PMX controller bindings for position, target, RGB, range, cone, intensity, blink, and attenuation morphs.
 - Two-band toon lighting.
-- Optional per-receiver shadow maps using MME OFFSCREENRENDERTARGET and a dedicated shadow-caster shader.
+- One shared controller-owned shadow map using MME OFFSCREENRENDERTARGET and a dedicated shadow-caster shader.
 - A shadowless receiver variant for lower GPU cost.
 - An optional additive cone-volume accessory for fake volumetric shafts, driven by the controller Mie morphs.
 - A standalone configuration include for shadow quality and toon defaults.
@@ -43,6 +43,7 @@ The PMX asset does not need modification for aiming: its existing 光源方向 I
 5. Use effects/spotlight_receiver_shadowless.fx when you prefer the lower-cost version.
 6. Models left on their original effects do not receive this spotlight.
 7. The controller's off-screen mapping assigns spotlight_shadow_depth.fx to PMX/PMD objects by default. Override a model to hide in that off-screen mapping if it should not cast this spotlight's shadow.
+8. For fake volumetric shafts, load assets/spotlight_fog_cone.x as an accessory and assign effects/spotlight_fog_volume.fx to it. Adjust MieDensity and MiePhase on the PMX controller. Remove the accessory or clear its effect to disable the volume.
 
 ## Current limitations
 
