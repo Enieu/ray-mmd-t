@@ -38,8 +38,10 @@ float mTemperatureP : CONTROLOBJECT<string name = "(self)"; string item = "Tempe
 float mTemperatureM : CONTROLOBJECT<string name = "(self)"; string item = "Temperature-";>;
 float mAttenuationBulbP : CONTROLOBJECT<string name = "(self)"; string item = "AttenuationBulb+";>;
 float mAttenuationBulbM : CONTROLOBJECT<string name = "(self)"; string item = "AttenuationBulb-";>;
+#if !defined(ANIME_SPOTLIGHT_STANDALONE) || !ANIME_SPOTLIGHT_STANDALONE
 float mMultiLightP : CONTROLOBJECT<string name = "ray_controller.pmx"; string item = "MultiLight+";>;
 float mMultiLightM : CONTROLOBJECT<string name = "ray_controller.pmx"; string item = "MultiLight-";>;
+#endif
 
 float3 mPosition : CONTROLOBJECT<string name = "(self)"; string item = "Position";>;
 float3 mDirection : CONTROLOBJECT<string name = "(self)"; string item = "Direction";>;
@@ -50,7 +52,12 @@ static const float LightRadius = lerp(lerp(lightRadiusLimits.x, lightRadiusLimit
 static const float LightRange = lerp(lerp(lightRangeParams.x, lightRangeParams.z, mRangeP), lightRangeParams.y, mRangeM);
 static const float LightAttenuationBulb = lerp(lerp(lightAttenuationBulbParams.x, lightAttenuationBulbParams.z, mAttenuationBulbP), lightAttenuationBulbParams.y, mAttenuationBulbM);
 static const float LightIntensity = lerp(lerp(lightIntensityParams.x, lightIntensityParams.z, mVP), lightIntensityParams.y, mVM);
+#if defined(ANIME_SPOTLIGHT_STANDALONE) && ANIME_SPOTLIGHT_STANDALONE
+// Standalone PMX mode: the SpotLight PMX owns its intensity; no ray_controller.pmx is needed.
+static const float LightIntensity2 = 1.0f;
+#else
 static const float LightIntensity2 = lerp(lerp(mLightIntensityMin, mLightIntensityMax, mMultiLightP), 0, mMultiLightM);
+#endif
 static const float LightTemperature = lerp(lerp(lightTemperatureLimits.x, lightTemperatureLimits.z, mTemperatureP), lightTemperatureLimits.y, mTemperatureM);
 
 static const float3 LightPosition = mPosition;

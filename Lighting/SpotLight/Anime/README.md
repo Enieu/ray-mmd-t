@@ -1,44 +1,36 @@
-# Anime spotlight alternative
+# PMX Toon Spotlight (standalone controller)
 
-Opt-in spotlight shader variants for materials using `SHADINGMODELID_ANIME`.
+This package adds a standalone anime/toon spotlight path to Ray-MMD. It reuses the existing `Lighting/SpotLight.pmx` controller, its local morph controls, and its `Position` / `Direction` control-object bones. The standalone shader no longer requires `ray_controller.pmx` or its `MultiLight+/-` morphs.
 
-## Install / select
+## Files
 
-Assign one of these files as the lighting effect for the SpotLight PMX in
-MikuMikuEffect:
+- `spot_lighting_anime_standalone.fx` — two-tone anime lighting, no shadow map.
+- `spot_lighting_anime_standalone_with_shadow.fx` — same light with the spot shadow map.
+- `spot_fog.fx` / `spot_fog_with_shadow.fx` — existing optional volumetric spot fog.
+- `../spot_shadow.fx` and `../spot_lighting.fxsub` — shared Ray-MMD implementation.
 
-- `spot_lighting_anime.fx` — no spotlight shadow map
-- `spot_lighting_anime_with_shadow.fx` — spotlight shadow map enabled
+## Setup
 
-Keep the existing `spot_fog.fx` / `spot_fog_with_shadow.fx` assignment if you
-want the standard volumetric/fog contribution. This alternative replaces only
-the direct spotlight lighting pass. Restore the original effect from
-`Lighting/SpotLight/Default/` to return to standard PBR spotlight shading.
+1. Load `Lighting/SpotLight.pmx` once in MMD.
+2. In MME Effect Mapping, assign exactly one standalone lighting wrapper to the SpotLight PMX: choose the no-shadow or with-shadow version.
+3. For volumetrics, assign the matching `spot_fog.fx` variant to the same PMX. Leave it unassigned to disable fog.
+4. Use the PMX's existing morph sliders for hue, saturation, intensity, range, cone angle, radius, color temperature, attenuation, and blink.
+5. Move the `Position` control bone to place the source and the `Direction` control bone to aim it. The shader computes the normalized direction from `Position` to `Direction`.
 
-## Behavior
+## Per-model control
 
-- Reuses `AnimeToonDiffuse`, the same two-step ramp used by the anime material's
-  directional-light response, including spotlight shadow visibility.
-- Preserves spotlight attenuation, cone falloff, light color/temperature, and
-  optional shadow mapping.
-- Adds the pre-integrated skin scattering LUT to the anime diffuse contribution.
-- Leaves the anime specular response from the shared BRDF path intact.
-- Only affects `SHADINGMODELID_ANIME` materials; other materials keep the normal
-  spotlight BRDF response.
+MME's Effect Mapping is the per-model/per-material switchboard. Assign `hide` to a model/material to exclude it from the corresponding pass. The shadowed wrapper renders its own shadow map using `spot_shadow.fx`; models can therefore be excluded from shadow casting through that map's DefaultEffect mapping, while remaining visible to the direct-light pass.
 
-## Tuning
+MME does not expose a supported API for adding custom tabs to its UI. These separate effect files provide distinct Light / Shadow configurations in the existing Effect Mapping interface. The shadow map is technically part of the shadow-enabled lighting effect, not a separately attachable MME tab.
 
-Each wrapper defines:
+## Toon response
 
-- `ANIME_SPOT_SSS_STRENGTH 0.25`: extra scattering strength. Try 0.15–0.35 for
-  subtle skin softness; set to 0 to disable.
-- `ANIME_SPOT_SSS_PROFILE 0.5`: profile row in the existing pre-integrated skin
-  LUT, independent of the material's `CustomA` toon threshold.
+The direct light calls the existing `AnimeToonDiffuse` two-band ramp for `SHADINGMODELID_ANIME` materials. Their `CustomA` remains the toon threshold and `Custom2R/G/B` remains the shadow tint. The pre-integrated skin LUT is retained with `ANIME_SPOT_SSS_STRENGTH` and `ANIME_SPOT_SSS_PROFILE` tuning. Other material models retain the shared Ray-MMD BRDF response.
 
-The material's `CustomA` remains the toon shadow threshold and `Custom2R/G/B`
-remains its shadow tint.
+## Standalone behavior
 
-## Validation
+The standalone macro sets the extra global multi-light intensity multiplier to 1.0 and removes the external `ray_controller.pmx` morph bindings. The PMX's own `V+` / `V-` controls remain the intensity control. The existing PMX is reused without binary changes, so this first implementation deliberately stays within its existing morph/bone inventory; extra independent PMX sliders (for example a dedicated toon-threshold override or separate master enable morph) require a newly authored PMX controller revision.
 
-This uses existing Ray-MMD functions and pass structure, but has not been
-compiled or visually tested in MikuMikuDance / MikuMikuEffect.
+## Compatibility and validation
+
+Requires the same Ray-MMD / MME runtime and Direct3D 9 shader model 3.0 support as the parent project. Shader source and effect mappings are prepared, but compilation and visual validation in MMD/MME are still required.
