@@ -12,6 +12,10 @@ float mRangeMinus : CONTROLOBJECT < string name = SPOT_CONTROLLER_FILE; string i
 float mAnglePlus : CONTROLOBJECT < string name = SPOT_CONTROLLER_FILE; string item = "Angle+"; >;
 float mAngleMinus : CONTROLOBJECT < string name = SPOT_CONTROLLER_FILE; string item = "Angle-"; >;
 float mHardness : CONTROLOBJECT < string name = SPOT_CONTROLLER_FILE; string item = "Hardness"; >;
+float mMiePhasePlus : CONTROLOBJECT < string name = SPOT_CONTROLLER_FILE; string item = "MiePhase+"; >;
+float mMiePhaseMinus : CONTROLOBJECT < string name = SPOT_CONTROLLER_FILE; string item = "MiePhase-"; >;
+float mMieDensityPlus : CONTROLOBJECT < string name = SPOT_CONTROLLER_FILE; string item = "MieDensity+"; >;
+float mMieDensityMinus : CONTROLOBJECT < string name = SPOT_CONTROLLER_FILE; string item = "MieDensity-"; >;
 float mIntensityPlus : CONTROLOBJECT < string name = SPOT_CONTROLLER_FILE; string item = "Intensity+"; >;
 float mIntensityMinus : CONTROLOBJECT < string name = SPOT_CONTROLLER_FILE; string item = "Intensity-"; >;
 float mBulbPlus : CONTROLOBJECT < string name = SPOT_CONTROLLER_FILE; string item = "AttenuationBulb+"; >;
@@ -35,6 +39,14 @@ float GetSpotConeDegrees()
 {
     return lerp(lerp(SPOT_CONE_DEFAULT_DEG, SPOT_CONE_MAX_DEG, saturate(mAnglePlus)),
                 SPOT_CONE_MIN_DEG, saturate(mAngleMinus));
+}
+float GetSpotFogDensity()
+{
+    return lerp(0.02, 0.45, saturate(mMieDensityPlus)) * (1.0 - saturate(mMieDensityMinus));
+}
+float GetSpotMiePhase()
+{
+    return lerp(lerp(0.15, 0.82, saturate(mMiePhasePlus)), -0.2, saturate(mMiePhaseMinus));
 }
 float GetSpotBulbAttenuation()
 {
