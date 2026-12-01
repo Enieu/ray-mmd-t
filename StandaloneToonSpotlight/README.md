@@ -23,10 +23,11 @@ A self-contained Direct3D 9 / HLSL spotlight for ordinary MikuMikuDance scenes u
 - effects/spotlight_shadow_depth.fx — shadow-caster pass used by the shared shadow map.
 - effects/spotlight_fog_volume.fx — optional Mie-scattering-style beam effect.
 - assets/spotlight_fog_cone.x — simple cone mesh used by the optional fog effect.
+- assets/SpotLight.pmx.base64 and assets/extract_controller.ps1 — bundled controller model and Windows extraction script.
 
 ## Controller model
 
-The effect currently binds to the existing SpotLight.pmx asset at Lighting/SpotLight.pmx in this repository. Copy that PMX next to your MMD scene and keep its filename exactly SpotLight.pmx so the MME CONTROLOBJECT bindings resolve.
+The effect bundles the existing SpotLight.pmx controller as base64 in assets/SpotLight.pmx.base64. Run assets/extract_controller.ps1 once to create assets/SpotLight.pmx, then copy that PMX next to your MMD scene and keep its filename exactly SpotLight.pmx so the MME CONTROLOBJECT bindings resolve.
 
 The shader reads the existing Position and Direction bones and these existing morph names:
 R+, G+, B+, Blink, Range+, Range-, Angle+, Angle-, Hardness, Intensity+, Intensity-, AttenuationBulb+, AttenuationBulb-, MiePhase+, MiePhase-, MieDensity+, and MieDensity-.
@@ -35,7 +36,7 @@ The PMX asset does not need modification for aiming: its existing 光源方向 I
 
 ## Setup
 
-1. Load SpotLight.pmx into a normal MMD scene.
+1. Run assets/extract_controller.ps1 once, then load the generated SpotLight.pmx into a normal MMD scene.
 2. In MME Effect Mapping, assign effects/spotlight_controller.fx to SpotLight.pmx once. This creates the shared shadow map.
 3. Use the Position and Direction bones to place and aim the spotlight.
 4. Assign effects/spotlight_receiver.fx to each model that should receive the light.
@@ -52,4 +53,4 @@ The PMX asset does not need modification for aiming: its existing 光源方向 I
 
 ## Independence check
 
-All shader includes in this folder resolve within this folder. The standalone effect requires MMD, MME, and the SpotLight.pmx controller asset only. It does not require Ray-MMD to be installed or loaded.
+All shader includes in this folder resolve within this folder. The standalone folder includes the controller model source and an extraction script. At runtime it requires only MMD, MME, and the extracted SpotLight.pmx controller; it does not require Ray-MMD to be installed or loaded.
