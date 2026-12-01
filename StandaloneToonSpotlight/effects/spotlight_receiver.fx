@@ -74,19 +74,19 @@ float SampleSpotShadow(float3 worldPosition)
                         (SPOT_SHADOW_PCF_RADIUS * 2 + 1);
     return visibility / sampleCount;
 }
-float4 ReceiverPS(VSOutput input) : COLOR0
+float4 ReceiverPS(float3 worldPosition : TEXCOORD0, float3 worldNormal : TEXCOORD1, float2 texcoord : TEXCOORD2) : COLOR0
 {
-    float4 texel = tex2D(ObjectSampler, input.texcoord);
+    float4 texel = tex2D(ObjectSampler, texcoord);
     float3 albedo = MaterialDiffuse.rgb * texel.rgb;
-    float3 N = normalize(input.worldNormal);
-    float3 L = normalize(mLightPosition - input.worldPosition);
+    float3 N = normalize(worldNormal);
+    float3 L = normalize(mLightPosition - worldPosition);
     float ndotl = saturate(dot(N, L));
     float toonBand = smoothstep(SPOT_TOON_THRESHOLD - SPOT_TOON_TRANSITION,
                                 SPOT_TOON_THRESHOLD + SPOT_TOON_TRANSITION, ndotl);
     float3 toonTint = lerp(SPOT_TOON_SHADOW_TINT, float3(1, 1, 1), toonBand);
-    float cone = EvaluateSpotCone(input.worldPosition);
-    float attenuation = EvaluateSpotAttenuation(input.worldPosition);
-    float shadow = SampleSpotShadow(input.worldPosition);
+    float cone = EvaluateSpotCone(worldPosition);
+    float attenuation = EvaluateSpotAttenuation(worldPosition);
+    float shadow = SampleSpotShadow(worldPosition);
     float3 directLight = albedo * GetSpotColor() * cone * attenuation * shadow * toonTint;
     float3 ambient = albedo * (MaterialAmbient + SPOT_AMBIENT_STRENGTH);
     return float4(ambient + MaterialEmissive + directLight, MaterialDiffuse.a * texel.a);
