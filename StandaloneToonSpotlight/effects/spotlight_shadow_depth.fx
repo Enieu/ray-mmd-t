@@ -12,9 +12,9 @@ VSOutput ShadowVS(VSInput input)
     output.depth = lightClip.z / max(lightClip.w, 0.00001);
     return output;
 }
-float4 ShadowPS(VSOutput input) : COLOR0
+float4 ShadowPS(float depth : TEXCOORD0) : COLOR0
 {
-    return float4(input.depth, input.depth, input.depth, 1.0);
+    return float4(depth, depth, depth, 1.0);
 }
 technique ShadowCaster < string MMDPass = "object"; >
 {
