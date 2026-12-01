@@ -15,8 +15,26 @@ shared texture SpotShadowMap : OFFSCREENRENDERTARGET <
         "* = hide";
 >;
 
-technique ControllerObject < string MMDPass = "object"; > {}
-technique ControllerObjectSS < string MMDPass = "object_ss"; > {}
+technique ControllerObject < string MMDPass = "object"; >
+{
+    pass InvisibleController
+    {
+        ColorWriteEnable = 0;
+        ZEnable = FALSE;
+        ZWriteEnable = FALSE;
+        AlphaBlendEnable = FALSE;
+    }
+}
+technique ControllerObjectSS < string MMDPass = "object_ss"; >
+{
+    pass InvisibleController
+    {
+        ColorWriteEnable = 0;
+        ZEnable = FALSE;
+        ZWriteEnable = FALSE;
+        AlphaBlendEnable = FALSE;
+    }
+}
 technique ControllerEdge < string MMDPass = "edge"; > {}
 technique ControllerShadow < string MMDPass = "shadow"; > {}
 technique ControllerZPlot < string MMDPass = "zplot"; > {}
