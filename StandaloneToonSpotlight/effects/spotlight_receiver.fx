@@ -20,7 +20,7 @@ texture SpotShadowMap : OFFSCREENRENDERTARGET <
     float4 ClearColor = { 1, 1, 1, 1 };
     float ClearDepth = 1.0;
     string DefaultEffect =
-        "self = hide;"
+        "self = spotlight_shadow_depth.fx;"
         "SpotLight.pmx = hide;"
         "*.pmx = spotlight_shadow_depth.fx;"
         "*.pmd = spotlight_shadow_depth.fx;"
