@@ -6,6 +6,9 @@ float4x4 WorldInverseTranspose : WORLDINVERSETRANSPOSE;
 float4 MaterialDiffuse : DIFFUSE < string Object = "Geometry"; >;
 float3 MaterialAmbient : AMBIENT < string Object = "Geometry"; >;
 float3 MaterialEmissive : EMISSIVE < string Object = "Geometry"; >;
+float3 MainLightDirection : DIRECTION < string Object = "Light"; >;
+float3 MainLightDiffuse : DIFFUSE < string Object = "Light"; >;
+float3 MainLightAmbient : AMBIENT < string Object = "Light"; >;
 texture ObjectTexture : MATERIALTEXTURE;
 sampler ObjectSampler = sampler_state
 {
@@ -34,8 +37,13 @@ float4 ReceiverPS(float3 worldPosition : TEXCOORD0, float3 worldNormal : TEXCOOR
                             SPOT_TOON_THRESHOLD + SPOT_TOON_TRANSITION, ndotl);
     float3 toonTint = lerp(SPOT_TOON_SHADOW_TINT, float3(1, 1, 1), band);
     float direct = EvaluateSpotCone(input.worldPosition) * EvaluateSpotAttenuation(input.worldPosition);
-    float3 color = albedo * (MaterialAmbient + SPOT_AMBIENT_STRENGTH)
-                 + MaterialEmissive
+    float mainNdotL = saturate(dot(normalize(worldNormal), normalize(-MainLightDirection)));
+    float mainBand = smoothstep(SPOT_TOON_THRESHOLD - SPOT_TOON_TRANSITION,
+                                SPOT_TOON_THRESHOLD + SPOT_TOON_TRANSITION, mainNdotL);
+    float3 mainToon = lerp(SPOT_TOON_SHADOW_TINT, float3(1, 1, 1), mainBand);
+    float3 baseLighting = MainLightAmbient + MainLightDiffuse * mainToon;
+    baseLighting += MaterialAmbient * SPOT_AMBIENT_STRENGTH;
+    float3 color = albedo * baseLighting + MaterialEmissive
                  + albedo * GetSpotColor() * direct * toonTint;
     return float4(color, MaterialDiffuse.a * texel.a);
 }
